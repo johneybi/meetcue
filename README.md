@@ -1,13 +1,16 @@
 # MeetCue
 
-여러 사람의 가능한 시간을 모으는 데서 끝나지 않고, 지금 회의를 확정해도 되는지 판단할 수 있도록 돕는 일정 조율 도구예요.
+**Decide when to meet, even before everyone has responded.**
 
-[데모 체험하기](https://johneybi.github.io/meetcue/toss)
-· [Case Study 읽기](CASE-STUDY.md)
+필수 참석자와 최소 인원 조건을 계산해 지금 회의를 확정할 수 있는지, 누구의 추가 응답이 필요한지, 어떤 다른 시간을 선택할 수 있는지 알려주는 일정 조율 도구입니다.
 
-> 문제 정의와 UX 설계부터 인터랙션 디자인, React 구현, 배포까지 직접 진행한 개인 프로젝트예요.
+[웹 데모](https://johneybi.github.io/meetcue/toss/) · [제품 상태 모델 / Storybook](https://johneybi.github.io/meetcue/storybook/?path=/docs/00-system-state-model--docs) · [Case Study](CASE-STUDY.md)
 
-<!-- 배포 전 확인: 위 데모 URL에서 직접 접속과 새로고침이 정상 동작하는지 검증해 주세요. -->
+![MeetCue 주최자 결과 화면. 3명 가능 후보에는 한 명의 추가 응답이 필요하며, 바로 확정 가능한 5명 후보가 함께 표시됩니다](docs/images/decision.png)
+
+*공개 데모 가이드 2단계 — 필수 3명과 최소 4명 조건을 적용한 결과입니다. 기다릴 후보와 바로 확정할 수 있는 시간을 같은 화면에서 비교합니다.*
+
+> 직접 작성한 UX·제품 상태 모델·인터랙션과 React·TypeScript 구현을 연결한 개인 프로젝트입니다. 현재 데모는 백엔드 없는 프로토타입으로 합성 회의 데이터를 사용합니다.
 
 ## 응답을 모은 다음이 더 어려웠어요
 
@@ -28,7 +31,11 @@ MeetCue는 응답을 수집하는 화면보다 **확정할 수 있는 상태를 
 
 ### 후보 시간마다 판단 가능한 상태를 만들었어요
 
-후보 시간을 `확정 가능`, `응답 대기`, `복구 가능`, `확정 불가` 상태로 나눴어요. 결과만 보여주지 않고 왜 그런 상태인지, 지금 무엇을 할 수 있는지도 함께 알려줘요.
+후보 시간을 `확정 가능`, `응답 대기`, `복구 가능`, `확정 불가` 상태로 나눴어요. 결과와 함께 상태를 만든 참석 조건과 다음 행동을 표시합니다.
+
+![선택한 복구 후보에서는 일정 조정 의향과 명시적 변경 동의를 구분해 표시합니다](docs/images/recovery.png)
+
+*복구 가능 후보 — 일정 조정 의향은 실제 변경 동의와 구분되며, 충족하지 못한 참석 조건을 화면에서 설명합니다.*
 
 ### 응답이 덜 모여도 다음 행동을 보여줘요
 
@@ -41,7 +48,7 @@ MeetCue는 응답을 수집하는 화면보다 **확정할 수 있는 상태를 
 3. 응답에 따라 후보 시간의 상태와 판단 근거가 달라져요.
 4. 주최자가 가능한 선택지를 확인하고 회의 시간을 확정해요.
 
-별도 로그인 없이 웹에서 직접 체험할 수 있어요.
+별도 로그인 없이 웹에서 직접 체험할 수 있어요. 앱 하단 **데모 가이드 → 2. 기다릴지 결정하기**에서 위 장면을 열 수 있습니다.
 
 ## 제가 맡은 범위예요
 
@@ -61,7 +68,7 @@ MeetCue는 응답을 수집하는 화면보다 **확정할 수 있는 상태를 
 - Tailwind CSS 4 + `class-variance-authority` + `tailwind-merge`
 - `react-aria-components` + `@internationalized/date`
 - `lucide-react` + `sonner`
-- Node.js test runner 기반 도메인 테스트
+- Node.js test runner 기반 도메인 테스트 (64개 검증)
 - Storybook 10 기반 컴포넌트·상태 문서와 접근성 점검 패널
 - ESLint 10 + Prettier 3
 
