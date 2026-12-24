@@ -1,5 +1,7 @@
 # MeetCue: 응답 수집을 넘어, 회의 결정을 설명하는 조율 도구
 
+> **현재 구현 (2026-12-24):** 후보는 `ready` · `pending` · `recovery` · `impossible`의 네 상태로 구분합니다. 조정 의향은 변경 동의와 구분해 판정합니다. [공개 Storybook 상태 모델](https://johneybi.github.io/meetcue/storybook/?path=/docs/00-system-state-model--docs)과 [데모 가이드](https://johneybi.github.io/meetcue/toss/)에서 현재 결과를 확인할 수 있습니다. 아래의 세 상태에 관한 서술은 초기 설계의 판단 기록입니다.
+
 > 2026-09-07 구현 업데이트: 참석자는 최대 세 후보에 먼저 응답하고 필요하면 전체 시간표로 확장한다. 확인하지 않은 시간은 미확인으로 유지한다. 아래의 기존 설계 서술 중 전체 시간표를 첫 입력으로 두는 내용은 [v3 설계·검증 기록](docs/product/progressive-response-v3.md)으로 대체한다. 사용자 효과는 아직 검증 전이다.
 
 > 2026-09-07 보강: [설계 판단과 수정 기록](docs/research/design-review-2026-09-07.md),
@@ -12,7 +14,7 @@ MeetCue는 여러 사람의 가능한 시간을 모으는 데서 멈추지 않�
 - 현재 범위: 백엔드 없는 P0 프로토타입
 - 핵심 사용자: 회의 주최자
 - 구현 환경: React 19, Vite, TypeScript, `react-aria-components`, `@internationalized/date`, `lucide-react`, `sonner`, Tailwind CSS
-- 현재 후보 상태: `ready` / `pending` / `impossible`
+- 현재 후보 상태: `ready` / `pending` / `recovery` / `impossible`
 
 ## Problem
 
