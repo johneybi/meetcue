@@ -6,6 +6,7 @@ import type {
   ResponsePreferenceTag,
 } from './meeting.ts'
 import { deriveParticipantResponses } from './availability.ts'
+import { koreanDateKey, koreanDateTime } from './hostTimeEditing.ts'
 
 const meetingId = 'meeting-product-review'
 
@@ -127,9 +128,7 @@ export function createPrototypeMeeting(): Meeting {
       } satisfies AvailabilityWindow,
     ]
   })
-  const responseDeadline = new Date(prototypeNow)
-  responseDeadline.setDate(responseDeadline.getDate() + 1)
-  responseDeadline.setHours(18, 0, 0, 0)
+  const responseDeadline = atDayOffset(prototypeNow, 1, 18)
   const availabilityWindows = [
     ...createHostAvailabilityWindows(prototypeNow),
     ...participantAvailabilityWindows,
@@ -151,12 +150,12 @@ export function createPrototypeMeeting(): Meeting {
     title: '다음 주 제품 리뷰 회의',
     durationMinutes: 60,
     schedulingWindow: {
-      startDate: formatDateInput(new Date(candidates[1].startAt)),
-      endDate: formatDateInput(new Date(candidates[candidates.length - 1].startAt)),
+      startDate: koreanDateKey(new Date(candidates[1].startAt)),
+      endDate: koreanDateKey(new Date(candidates[candidates.length - 1].startAt)),
     },
     hostId: 'p-host',
     preset: 'core_attendees',
-    responseDeadline: responseDeadline.toISOString(),
+    responseDeadline,
     minAttendeeCount: 4,
     status: 'collecting',
     workContext: 'product_review',
@@ -183,21 +182,18 @@ export function createPrototypeMeeting(): Meeting {
 }
 
 function atDayOffset(referenceDate: Date, dayOffset: number, hour: number, minute = 0) {
-  const date = new Date(referenceDate)
-  date.setDate(date.getDate() + dayOffset)
-  date.setHours(hour, minute, 0, 0)
-  return date.toISOString()
+  return koreanDateTime(
+    koreanDateKey(referenceDate),
+    dayOffset * 24 * 60 + hour * 60 + minute,
+  ).toISOString()
 }
 
 export function createDraftMeeting(): Meeting {
   const meeting = createPrototypeMeeting()
-  const nextMonday = startOfNextWeek(new Date())
-  const nextFriday = new Date(nextMonday)
-  const responseDeadline = new Date()
-
-  nextFriday.setDate(nextFriday.getDate() + 4)
-  responseDeadline.setDate(responseDeadline.getDate() + 1)
-  responseDeadline.setHours(18, 0, 0, 0)
+  const now = new Date()
+  const nextMonday = startOfNextWeek(now)
+  const nextFriday = new Date(atDayOffset(nextMonday, 4, 0))
+  const responseDeadline = atDayOffset(now, 1, 18)
 
   return {
     ...meeting,
@@ -206,10 +202,10 @@ export function createDraftMeeting(): Meeting {
     referenceMaterial: '',
     durationMinutes: 60,
     schedulingWindow: {
-      startDate: formatDateInput(nextMonday),
-      endDate: formatDateInput(nextFriday),
+      startDate: koreanDateKey(nextMonday),
+      endDate: koreanDateKey(nextFriday),
     },
-    responseDeadline: responseDeadline.toISOString(),
+    responseDeadline,
     preset: 'quorum',
     minAttendeeCount: 1,
     status: 'draft',
@@ -222,21 +218,9 @@ export function createDraftMeeting(): Meeting {
 }
 
 function startOfNextWeek(date: Date) {
-  const nextMonday = new Date(date)
-  const daysUntilNextMonday = (8 - nextMonday.getDay()) % 7 || 7
-
-  nextMonday.setDate(nextMonday.getDate() + daysUntilNextMonday)
-  nextMonday.setHours(0, 0, 0, 0)
-
-  return nextMonday
-}
-
-function formatDateInput(date: Date) {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-
-  return `${year}-${month}-${day}`
+  const koreanDay = new Date(koreanDateKey(date)).getUTCDay()
+  const daysUntilNextMonday = (8 - koreanDay) % 7 || 7
+  return new Date(atDayOffset(date, daysUntilNextMonday, 0))
 }
 
 function participant(

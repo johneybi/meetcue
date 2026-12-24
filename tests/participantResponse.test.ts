@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { evaluateCandidates } from '../src/domain/evaluation.ts'
-import { createPrototypeMeeting } from '../src/domain/mockMeeting.ts'
+import { createDraftMeeting, createPrototypeMeeting } from '../src/domain/mockMeeting.ts'
+import { getCandidateDateKey, getCandidateMinuteOfDay } from '../src/lib/candidateTime.ts'
 import { createPendingPrototypeState } from '../src/domain/prototypeState.ts'
 import {
   applyParticipantSubmission,
@@ -24,13 +25,23 @@ test('initial proposals cover three dates, do not overlap, and include a request
   const proposals = selectResponseCandidates(meeting.candidates, meeting.candidates[0].id)
   assert.equal(proposals.length, 3)
   assert.equal(proposals[0].id, meeting.candidates[0].id)
-  assert.equal(new Set(proposals.map((c) => c.startAt.slice(0, 10))).size, 3)
+  assert.equal(new Set(proposals.map((c) => getCandidateDateKey(c.startAt))).size, 3)
   assert.deepEqual(selectResponseCandidates([]), [])
   assert.equal(selectResponseCandidates([meeting.candidates[0]]).length, 1)
   for (const a of proposals)
     for (const b of proposals) {
       if (a.id !== b.id) assert.ok(a.endAt <= b.startAt || b.endAt <= a.startAt)
     }
+})
+
+test('demo and draft use Seoul local dates and times independent of host time zone', () => {
+  const meeting = createPrototypeMeeting()
+  const draft = createDraftMeeting()
+  assert.equal(getCandidateMinuteOfDay(meeting.candidates[0].startAt), 15 * 60)
+  assert.equal(getCandidateMinuteOfDay(meeting.responseDeadline), 18 * 60)
+  assert.equal(getCandidateMinuteOfDay(draft.responseDeadline), 18 * 60)
+  assert.equal(new Date(draft.schedulingWindow.startDate).getUTCDay(), 1)
+  assert.equal(new Date(draft.schedulingWindow.endDate).getUTCDay(), 5)
 })
 
 test('quick submission shares only reviewed candidates even when the calendar draft covers the entire range', () => {
